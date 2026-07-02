@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KasKelas - Sistem Pencatatan Kas Kelas Modern</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+    <!-- Background Accents -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i data-lucide="wallet"></i>
+                </div>
+                <div class="brand-name">
+                    <span>Kas</span>Kelas
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-target="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-btn" data-target="students">
+                    <i data-lucide="users"></i>
+                    <span>Daftar Siswa</span>
+                </button>
+                <button class="nav-btn" data-target="transactions">
+                    <i data-lucide="arrow-left-right"></i>
+                    <span>Transaksi</span>
+                </button>
+                <button class="nav-btn" data-target="settings">
+                    <i data-lucide="settings"></i>
+                    <span>Pengaturan</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="theme-toggle-btn" class="theme-toggle">
+                    <i data-lucide="sun" class="sun-icon"></i>
+                    <i data-lucide="moon" class="moon-icon"></i>
+                    <span>Ubah Tema</span>
+                </button>
+                <div class="app-version">v1.0.0</div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Topbar / Header -->
+            <header class="topbar">
+                <div class="header-title">
+                    <h1 id="page-title">Dashboard Kas</h1>
+                    <p id="page-subtitle">Ringkasan keuangan kelas Anda secara real-time</p>
+                </div>
+                <div class="user-profile">
+                    <div class="quick-info">
+                        <span class="role">Bendahara Kelas</span>
+                        <span id="current-date" class="date">Rabu, 1 Juli 2026</span>
+                    </div>
+                    <div class="avatar">B</div>
+                </div>
+            </header>
+
+            <!-- Content Views -->
+            <div class="content-body">
+                
+                <!-- VIEW 1: DASHBOARD -->
+                <section id="view-dashboard" class="content-view active">
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card balance-card">
+                            <div class="stat-header">
+                                <div class="stat-icon">
+                                    <i data-lucide="banknote"></i>
+                                </div>
+                                <span class="stat-label">Total Saldo Kas</span>
+                            </div>
+                            <div class="stat-value" id="stat-total-balance">Rp 0</div>
+                            <div class="stat-footer text-success">
+                                <i data-lucide="trending-up"></i>
+                                <span>Saldo siap digunakan kelas</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card income-card">
+                            <div class="stat-header">
+                                <div class="stat-icon">
+                                    <i data-lucide="arrow-down-left"></i>
+                                </div>
+                                <span class="stat-label">Total Pemasukan</span>
+                            </div>
+                            <div class="stat-value text-success" id="stat-total-income">Rp 0</div>
+                            <div class="stat-footer">
+                                <span id="stat-income-count">0 transaksi pemasukan</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card expense-card">
+                            <div class="stat-header">
+                                <div class="stat-icon">
+                                    <i data-lucide="arrow-up-right"></i>
+                                </div>
+                                <span class="stat-label">Total Pengeluaran</span>
+                            </div>
+                            <div class="stat-value text-danger" id="stat-total-expense">Rp 0</div>
+                            <div class="stat-footer">
+                                <span id="stat-expense-count">0 transaksi pengeluaran</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card rate-card">
+                            <div class="stat-header">
+                                <div class="stat-icon">
+                                    <i data-lucide="calendar-range"></i>
+                                </div>
+                                <span class="stat-label">Tarif Kas Mingguan</span>
+                            </div>
+                            <div class="stat-value text-primary" id="stat-weekly-rate">Rp 0</div>
+                            <div class="stat-footer">
+                                <span id="stat-active-semester">Semester Ganjil</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dashboard Visualizations -->
+                    <div class="dashboard-grid">
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Tren Keuangan Bulanan</h3>
+                                <p class="card-subtitle">Grafik perbandingan pemasukan vs pengeluaran</p>
+                            </div>
+                            <div class="card-body chart-container">
+                                <canvas id="financial-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card recent-card">
+                            <div class="card-header">
+                                <div class="header-action-container">
+                                    <div>
+                                        <h3 class="card-title">Transaksi Terakhir</h3>
+                                        <p class="card-subtitle">5 aktivitas terbaru keuangan kelas</p>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline" id="btn-see-all-transactions">Lihat Semua</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="recent-list" id="recent-transactions-list">
+                                    <!-- Dynamic list items will be injected here -->
+                                    <div class="empty-state">
+                                        <i data-lucide="inbox"></i>
+                                        <p>Belum ada transaksi</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions Section -->
+                    <div class="quick-actions-bar card">
+                        <div class="quick-actions-title">Aksi Cepat:</div>
+                        <div class="quick-actions-btns">
+                            <button class="btn btn-primary" onclick="openModal('modal-add-income')">
+                                <i data-lucide="plus-circle"></i> Catat Pemasukan Kas
+                            </button>
+                            <button class="btn btn-danger" onclick="openModal('modal-add-expense')">
+                                <i data-lucide="minus-circle"></i> Catat Pengeluaran Kelas
+                            </button>
+                            <button class="btn btn-secondary" onclick="openModal('modal-add-student')">
+                                <i data-lucide="user-plus"></i> Tambah Siswa Baru
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: DAFTAR SISWA -->
+                <section id="view-students" class="content-view">
+                    <div class="table-actions-header">
+                        <div class="search-box">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="search-student-input" placeholder="Cari nama atau nomor absen siswa...">
+                        </div>
+                        <div class="header-buttons">
+                            <button class="btn btn-primary" onclick="openModal('modal-add-student')">
+                                <i data-lucide="user-plus"></i> Tambah Siswa
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card table-card">
+                        <div class="table-container">
+                            <table class="data-table" id="students-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 80px;">Absen</th>
+                                        <th>Nama Siswa</th>
+                                        <th style="width: 150px;">Total Bayar</th>
+                                        <th style="width: 150px;">Tunggakan</th>
+                                        <th style="width: 250px;">Status Mingguan</th>
+                                        <th style="width: 120px;" class="text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="students-table-body">
+                                    <!-- Dynamic rows will be injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: TRANSAKSI -->
+                <section id="view-transactions" class="content-view">
+                    <div class="table-actions-header">
+                        <div class="filters-group">
+                            <div class="search-box">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="search-transaction-input" placeholder="Cari keterangan/siswa...">
+                            </div>
+                            <select id="filter-type-select" class="form-select">
+                                <option value="all">Semua Tipe</option>
+                                <option value="income">Pemasukan (+)</option>
+                                <option value="expense">Pengeluaran (-)</option>
+                            </select>
+                            <select id="filter-category-select" class="form-select">
+                                <option value="all">Semua Kategori</option>
+                                <option value="Kas Mingguan">Kas Mingguan</option>
+                                <option value="Denda">Denda</option>
+                                <option value="Sumbangan">Sumbangan</option>
+                                <option value="Kebutuhan Kelas">Kebutuhan Kelas</option>
+                                <option value="Kegiatan Kelas">Kegiatan Kelas</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                        <div class="header-buttons">
+                            <button class="btn btn-success" onclick="openModal('modal-add-income')">
+                                <i data-lucide="plus"></i> Pemasukan
+                            </button>
+                            <button class="btn btn-danger" onclick="openModal('modal-add-expense')">
+                                <i data-lucide="minus"></i> Pengeluaran
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card table-card">
+                        <div class="table-container">
+                            <table class="data-table" id="transactions-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 130px;">Tanggal</th>
+                                        <th style="width: 110px;">Tipe</th>
+                                        <th>Kategori</th>
+                                        <th>Nama Siswa / Detail</th>
+                                        <th>Keterangan</th>
+                                        <th style="width: 150px;" class="text-right">Jumlah</th>
+                                        <th style="width: 100px;" class="text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transactions-table-body">
+                                    <!-- Dynamic rows will be injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: PENGATURAN -->
+                <section id="view-settings" class="content-view">
+                    <div class="settings-grid">
+                        <!-- Configuration Card -->
+                        <div class="card settings-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Konfigurasi Kas Kelas</h3>
+                                <p class="card-subtitle">Pengaturan dasar nominal kas mingguan dan semester</p>
+                            </div>
+                            <div class="card-body">
+                                <form id="settings-form">
+                                    <div class="form-group">
+                                        <label for="set-weekly-rate">Nominal Kas Mingguan (Rp)</label>
+                                        <input type="number" id="set-weekly-rate" class="form-control" min="0" step="500" required>
+                                        <span class="form-help">Jumlah uang kas yang harus dibayar siswa setiap minggunya.</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="set-total-weeks">Jumlah Minggu per Semester</label>
+                                        <input type="number" id="set-total-weeks" class="form-control" min="1" max="52" required>
+                                        <span class="form-help">Jumlah minggu aktif pembelajaran dalam satu semester ini (umumnya 16-20 minggu).</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="set-semester">Keterangan Semester</label>
+                                        <input type="text" id="set-semester" class="form-control" placeholder="Contoh: Semester Ganjil 2026/2027" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Data Management Card -->
+                        <div class="card settings-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Pencadangan & Ekspor Data</h3>
+                                <p class="card-subtitle">Ekspor laporan kas atau cadangkan database lokal Anda</p>
+                            </div>
+                            <div class="card-body data-backup-section">
+                                <div class="backup-item">
+                                    <div class="backup-info">
+                                        <h4>Unduh Laporan Transaksi (Excel/CSV)</h4>
+                                        <p>Ekspor semua riwayat transaksi dalam bentuk tabel CSV untuk dibuka di Excel.</p>
+                                    </div>
+                                    <button class="btn btn-outline" id="btn-export-csv">
+                                        <i data-lucide="download"></i> Ekspor CSV
+                                    </button>
+                                </div>
+                                <div class="backup-divider"></div>
+                                <div class="backup-item">
+                                    <div class="backup-info">
+                                        <h4>Cadangkan Database Aplikasi (JSON)</h4>
+                                        <p>Unduh file JSON berisi seluruh data siswa, kas, dan transaksi saat ini.</p>
+                                    </div>
+                                    <button class="btn btn-secondary" id="btn-export-json">
+                                        <i data-lucide="file-json"></i> Unduh JSON
+                                    </button>
+                                </div>
+                                <div class="backup-divider"></div>
+                                <div class="backup-item">
+                                    <div class="backup-info">
+                                        <h4>Puluhkan Database Aplikasi</h4>
+                                        <p>Muat kembali file JSON cadangan untuk memulihkan seluruh data kas kelas Anda.</p>
+                                    </div>
+                                    <div class="import-wrapper">
+                                        <input type="file" id="import-json-file" accept=".json" style="display: none;">
+                                        <button class="btn btn-outline btn-warning" onclick="document.getElementById('import-json-file').click()">
+                                            <i data-lucide="upload"></i> Unggah & Pulihkan JSON
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="backup-divider"></div>
+                                <div class="backup-item reset-database-item">
+                                    <div class="backup-info">
+                                        <h4 class="text-danger">Reset Total Seluruh Data</h4>
+                                        <p>Hapus seluruh data siswa, riwayat transaksi, dan pengaturan dari browser. Tindakan ini permanen!</p>
+                                    </div>
+                                    <button class="btn btn-danger" id="btn-reset-db">
+                                        <i data-lucide="trash-2"></i> Reset Sistem
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL 1: TAMBAH SISWA -->
+    <div id="modal-add-student" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Tambah Siswa Baru</h3>
+                <button class="modal-close" onclick="closeModal('modal-add-student')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-add-student">
+                    <div class="form-group">
+                        <label for="student-name">Nama Lengkap Siswa</label>
+                        <input type="text" id="student-name" class="form-control" placeholder="Contoh: Ahmad Fauzi" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="student-absen">Nomor Absen / NIS</label>
+                        <input type="number" id="student-absen" class="form-control" min="1" placeholder="Contoh: 1" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-student')">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Siswa</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: CATAT PEMASUKAN KAS -->
+    <div id="modal-add-income" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Catat Pemasukan Kas</h3>
+                <button class="modal-close" onclick="closeModal('modal-add-income')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-add-income">
+                    <div class="form-group">
+                        <label for="income-category">Kategori Pemasukan</label>
+                        <select id="income-category" class="form-select" required>
+                            <option value="Denda">Denda Keterlambatan/Pelanggaran</option>
+                            <option value="Sumbangan">Sumbangan / Donasi Sukarela</option>
+                            <option value="Lainnya">Lainnya (Penjualan barang kelas, dll)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="income-amount">Jumlah Uang (Rp)</label>
+                        <input type="number" id="income-amount" class="form-control" min="1" step="500" placeholder="Contoh: 10000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="income-date">Tanggal Transaksi</label>
+                        <input type="date" id="income-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="income-notes">Keterangan / Detail</label>
+                        <input type="text" id="income-notes" class="form-control" placeholder="Contoh: Denda telat kumpul tugas, atau Donasi wali kelas" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-income')">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: CATAT PENGELUARAN KAS -->
+    <div id="modal-add-expense" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Catat Pengeluaran Kas</h3>
+                <button class="modal-close" onclick="closeModal('modal-add-expense')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="form-add-expense">
+                    <div class="form-group">
+                        <label for="expense-category">Kategori Pengeluaran</label>
+                        <select id="expense-category" class="form-select" required>
+                            <option value="Kebutuhan Kelas">Kebutuhan Kelas (Spidol, Sapu, Ember, dll)</option>
+                            <option value="Kegiatan Kelas">Kegiatan Kelas (Lomba, Ultah Wali Kelas, dll)</option>
+                            <option value="Sosial">Dana Sosial (Besuk teman sakit, takziah, dll)</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="expense-amount">Jumlah Uang (Rp)</label>
+                        <input type="number" id="expense-amount" class="form-control" min="1" step="500" placeholder="Contoh: 25000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expense-date">Tanggal Transaksi</label>
+                        <input type="date" id="expense-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="expense-notes">Keterangan / Detail</label>
+                        <input type="text" id="expense-notes" class="form-control" placeholder="Contoh: Beli sapu ijuk 2 pcs, atau Jenguk Ahmad di RS" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-expense')">Batal</button>
+                        <button type="submit" class="btn btn-danger">Simpan Pengeluaran</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: DETAIL PEMBAYARAN KAS MINGGUAN SISWA -->
+    <div id="modal-student-payment" class="modal-overlay">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <div>
+                    <h3 class="modal-title" id="payment-modal-title">Detail Pembayaran Uang Kas</h3>
+                    <p class="modal-subtitle" id="payment-modal-subtitle">Nama Siswa: -</p>
+                </div>
+                <button class="modal-close" onclick="closeModal('modal-student-payment')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-stats-mini">
+                    <div class="mini-stat">
+                        <span class="mini-label">Total Dibayar:</span>
+                        <span class="mini-val text-success" id="payment-modal-paid">Rp 0</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-label">Tunggakan (Hingga Minggu Ini):</span>
+                        <span class="mini-val text-danger" id="payment-modal-arrears">Rp 0</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-label">Tarif Mingguan:</span>
+                        <span class="mini-val text-primary" id="payment-modal-rate">Rp 0</span>
+                    </div>
+                </div>
+
+                <h4 class="weeks-grid-title">Pilih Minggu Pembayaran</h4>
+                <p class="weeks-grid-desc">Klik pada kotak minggu untuk mencatat pembayaran kas siswa ini secara instan.</p>
+                
+                <div class="weeks-interactive-grid" id="weeks-checkboxes-container">
+                    <!-- Checkboxes will be injected dynamically -->
+                </div>
+
+                <div class="modal-footer" style="margin-top: 2rem;">
+                    <button type="button" class="btn btn-primary" onclick="closeModal('modal-student-payment')">Selesai</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-notification">
+        <i data-lucide="check-circle" id="toast-icon"></i>
+        <span id="toast-message">Pesan notifikasi</span>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
